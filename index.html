@@ -8,12 +8,13 @@
     <!-- Open Graph Meta Tags -->
     <meta property="og:title" content="BEER THE YE">
     <meta property="og:description" content="แอปหาคู่สุดน่ารัก สำหรับคนอายุ 18+ เท่านั้น">
-    <meta property="og:image" content="og-image.svg">
+    <meta property="og:image" content="https://worakt45.github.io/BEER-THE-YE/og-image.svg">
+    <meta property="og:url" content="https://worakt45.github.io/BEER-THE-YE/">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="BEER THE YE">
     <meta name="twitter:description" content="แอปหาคู่สุดน่ารัก สำหรับคนอายุ 18+ เท่านั้น">
-    <meta name="twitter:image" content="og-image.svg">
+    <meta name="twitter:image" content="https://worakt45.github.io/BEER-THE-YE/og-image.svg">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -82,6 +83,44 @@
             backdrop-filter: blur(10px);
             border-top: 1px solid rgba(255, 255, 255, 0.1);
         }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #444;
+            border-radius: 24px;
+            transition: background-color 0.3s;
+        }
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+        .toggle-switch input:checked + .toggle-slider {
+            background-color: #FF0055;
+        }
+        .toggle-switch input:checked + .toggle-slider::before {
+            transform: translateX(20px);
+        }
     </style>
 </head>
 <body class="flex flex-col h-screen max-w-md mx-auto shadow-2xl relative border-x border-gray-800">
@@ -148,10 +187,10 @@
                     </div>
                     <div class="p-3 flex justify-between items-center">
                         <div class="flex gap-4">
-                            <button class="text-brand-pink hover:scale-110 transition"><i class="fas fa-heart"></i> 245</button>
+                            <button onclick="toggleLike(this)" class="text-gray-400 hover:scale-110 transition" data-liked="false" data-count="245"><i class="fas fa-heart"></i> <span>245</span></button>
                             <button class="text-gray-400 hover:text-white"><i class="fas fa-comment"></i> 12</button>
                         </div>
-                        <button class="bg-brand-pink px-3 py-1 rounded-full text-xs font-bold">ทักเลย</button>
+                        <button onclick="openChat('NongPly')" class="bg-brand-pink px-3 py-1 rounded-full text-xs font-bold hover:bg-pink-600 transition">ทักเลย</button>
                     </div>
                 </div>
 
@@ -181,21 +220,21 @@
             </div>
 
             <!-- Card Stack -->
-            <div class="w-full h-[65vh] relative rounded-2xl overflow-hidden shadow-2xl bg-gray-800 border border-gray-700 group">
-                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=500&auto=format&fit=crop&q=60" class="w-full h-full object-cover">
-                
+            <div id="match-card" class="w-full h-[65vh] relative rounded-2xl overflow-hidden shadow-2xl bg-gray-800 border border-gray-700 group transition-all duration-300">
+                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=500&auto=format&fit=crop&q=60" class="match-img w-full h-full object-cover">
+
                 <!-- Info Overlay -->
                 <div class="absolute bottom-0 w-full p-6 bg-gradient-to-t from-black via-black/80 to-transparent pt-20">
                     <div class="flex items-center gap-2">
-                        <h2 class="text-3xl font-bold">Alice, 24</h2>
-                        <i class="fas fa-check-circle text-blue-400" title="Verified"></i>
+                        <h2 class="match-name text-3xl font-bold">Alice, 24</h2>
+                        <i class="match-verified fas fa-check-circle text-blue-400" title="Verified"></i>
                     </div>
-                    <div class="flex flex-wrap gap-2 mt-2">
+                    <div class="match-tags flex flex-wrap gap-2 mt-2">
                         <span class="text-xs bg-white/20 px-2 py-1 rounded backdrop-blur-sm">💃 ชอบเต้น</span>
                         <span class="text-xs bg-white/20 px-2 py-1 rounded backdrop-blur-sm">🍷 ไวน์</span>
                     </div>
                     <div class="mt-3 text-sm text-gray-300">
-                        "Mood: อยากเจอคนตลก พาไปกินข้าวหน่อย"
+                        <span class="match-mood">"Mood: อยากเจอคนตลก พาไปกินข้าวหน่อย"</span>
                     </div>
                 </div>
             </div>
@@ -349,10 +388,10 @@
                     <h3 class="text-xs text-gray-500 uppercase font-bold mb-2">การค้นหา</h3>
                     <div class="flex justify-between items-center py-2 border-b border-gray-800">
                         <span class="text-sm">นัดเจอเท่านั้น (Meet up only)</span>
-                        <div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
-                            <input type="checkbox" name="toggle" id="toggle1" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer checked:right-0 right-5"/>
-                            <label for="toggle1" class="toggle-label block overflow-hidden h-5 rounded-full bg-brand-pink cursor-pointer"></label>
-                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
                     </div>
                     <div class="flex justify-between items-center py-2">
                         <span class="text-sm">ระยะทางสูงสุด (50 กม.)</span>
@@ -422,7 +461,7 @@
     </nav>
 
     <!-- Simple Chat Modal Logic (Mockup) -->
-    <div id="chat-modal" class="fixed inset-0 bg-black z-[100] hidden flex flex-col">
+    <div id="chat-modal" class="fixed inset-0 bg-black z-[100] hidden flex-col">
         <div class="p-4 bg-gray-900 flex items-center gap-3 border-b border-gray-800">
             <button onclick="closeChat()" class="text-gray-400"><i class="fas fa-arrow-left"></i></button>
             <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Nisha" class="w-10 h-10 rounded-full bg-gray-700">
@@ -432,7 +471,7 @@
             </div>
             <div class="ml-auto text-gray-400"><i class="fas fa-ellipsis-v"></i></div>
         </div>
-        <div class="flex-1 overflow-y-auto p-4 space-y-3 bg-black">
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-black">
             <div class="flex justify-center"><span class="text-[10px] text-gray-600 bg-gray-900 px-2 py-1 rounded">วันนี้ 10:30 PM</span></div>
             <div class="flex justify-end">
                 <div class="bg-brand-pink text-white px-4 py-2 rounded-2xl rounded-tr-none max-w-[80%] text-sm">
@@ -447,8 +486,8 @@
         </div>
         <div class="p-3 bg-gray-900 border-t border-gray-800 flex items-center gap-2">
             <button class="text-brand-pink p-2"><i class="fas fa-plus"></i></button>
-            <input type="text" placeholder="พิมพ์ข้อความ..." class="flex-1 bg-gray-800 text-white text-sm rounded-full px-4 py-2 focus:outline-none focus:ring-1 focus:ring-brand-pink">
-            <button class="text-brand-pink p-2"><i class="fas fa-paper-plane"></i></button>
+            <input id="chat-input" type="text" placeholder="พิมพ์ข้อความ..." class="flex-1 bg-gray-800 text-white text-sm rounded-full px-4 py-2 focus:outline-none focus:ring-1 focus:ring-brand-pink" onkeydown="if(event.key==='Enter')sendMessage()">
+            <button onclick="sendMessage()" class="text-brand-pink p-2"><i class="fas fa-paper-plane"></i></button>
         </div>
     </div>
 
@@ -459,6 +498,28 @@
     </div>
 
     <script>
+        // Profile Pool for Match/Swipe
+        const profiles = [
+            { name: 'Alice', age: 24, img: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=500&auto=format&fit=crop&q=60', tags: ['💃 ชอบเต้น', '🍷 ไวน์'], mood: 'Mood: อยากเจอคนตลก พาไปกินข้าวหน่อย', verified: true },
+            { name: 'Jane', age: 22, img: 'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=500&auto=format&fit=crop&q=60', tags: ['📸 ถ่ายรูป', '☕ คาเฟ่'], mood: 'หาเพื่อนไปคาเฟ่วันหยุด~', verified: true },
+            { name: 'Rose', age: 25, img: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=60', tags: ['🎵 ดนตรี', '🍻 สายดื่ม'], mood: 'ชอบฟังเพลงเพราะๆ คืนนี้ว่างนะ', verified: false },
+            { name: 'Lisa', age: 23, img: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=500&auto=format&fit=crop&q=60', tags: ['🏋️ ฟิตเนส', '🧘 โยคะ'], mood: 'สายเฮลตี้ แต่ปาร์ตี้ก็ไหว', verified: true },
+            { name: 'Jenny', age: 21, img: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=500&auto=format&fit=crop&q=60', tags: ['🎮 เกม', '🍜 สตรีทฟู้ด'], mood: 'เล่นเกมด้วยกันไหม?', verified: false },
+        ];
+        let currentProfileIndex = 0;
+
+        function loadProfile(index) {
+            const p = profiles[index % profiles.length];
+            const card = document.getElementById('match-card');
+            card.querySelector('.match-img').src = p.img;
+            card.querySelector('.match-name').textContent = p.name + ', ' + p.age;
+            const verifyIcon = card.querySelector('.match-verified');
+            verifyIcon.classList.toggle('hidden', !p.verified);
+            const tagsContainer = card.querySelector('.match-tags');
+            tagsContainer.innerHTML = p.tags.map(t => '<span class="text-xs bg-white/20 px-2 py-1 rounded backdrop-blur-sm">' + t + '</span>').join('');
+            card.querySelector('.match-mood').textContent = '"' + p.mood + '"';
+        }
+
         // Tab Switching Logic
         function switchTab(tabId) {
             // Hide all sections
@@ -490,13 +551,14 @@
         function simulateAction(action) {
             const toast = document.getElementById('toast');
             const msg = document.getElementById('toast-msg');
-            
+            const current = profiles[currentProfileIndex % profiles.length];
+
             if (action === 'like') {
-                msg.innerText = "You Liked Alice!";
-                toast.querySelector('i').className = "fas fa-heart text-red-500";
+                msg.innerText = '❤️ Liked ' + current.name + '!';
+                toast.querySelector('i').className = 'fas fa-heart text-red-500';
             } else {
-                msg.innerText = "Passed";
-                toast.querySelector('i').className = "fas fa-times text-gray-500";
+                msg.innerText = 'Passed ' + current.name;
+                toast.querySelector('i').className = 'fas fa-times text-gray-500';
             }
 
             // Show Toast
@@ -505,25 +567,87 @@
                 toast.classList.add('opacity-0', 'translate-y-[-20px]');
             }, 1500);
 
-            // Simple reload animation simulation
-            const card = document.querySelector('#view-match img');
-            card.style.opacity = '0.5';
+            // Animate card out and load next profile
+            const card = document.getElementById('match-card');
+            card.style.opacity = '0';
+            card.style.transform = action === 'like' ? 'translateX(80px) rotate(5deg)' : 'translateX(-80px) rotate(-5deg)';
             setTimeout(() => {
-                // Change image to simulate next person
-                const seeds = ['Jane', 'Rose', 'Lisa', 'Jenny'];
-                const randomSeed = seeds[Math.floor(Math.random() * seeds.length)];
-                // Note: keeping the unsplash image for better visual, normally would swap src
+                currentProfileIndex++;
+                loadProfile(currentProfileIndex);
+                card.style.transition = 'none';
+                card.style.transform = 'translateX(0) rotate(0)';
+                card.style.opacity = '0';
+                // Force reflow then animate in
+                void card.offsetWidth;
+                card.style.transition = 'all 0.3s ease';
                 card.style.opacity = '1';
             }, 300);
         }
 
         // Chat Modal
         function openChat(name) {
-            document.getElementById('chat-modal').classList.remove('hidden');
+            const modal = document.getElementById('chat-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         }
 
         function closeChat() {
-            document.getElementById('chat-modal').classList.add('hidden');
+            const modal = document.getElementById('chat-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Feed Like Toggle
+        function toggleLike(btn) {
+            const liked = btn.dataset.liked === 'true';
+            let count = parseInt(btn.dataset.count);
+            if (liked) {
+                count--;
+                btn.dataset.liked = 'false';
+                btn.classList.remove('text-brand-pink');
+                btn.classList.add('text-gray-400');
+            } else {
+                count++;
+                btn.dataset.liked = 'true';
+                btn.classList.remove('text-gray-400');
+                btn.classList.add('text-brand-pink');
+            }
+            btn.dataset.count = count;
+            btn.querySelector('span').textContent = count;
+        }
+
+        // Send Chat Message
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const container = document.getElementById('chat-messages');
+
+            // Append user bubble
+            const bubble = document.createElement('div');
+            bubble.className = 'flex justify-end fade-in';
+            bubble.innerHTML = '<div class="bg-brand-pink text-white px-4 py-2 rounded-2xl rounded-tr-none max-w-[80%] text-sm">' + text.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</div>';
+            container.appendChild(bubble);
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+
+            // Mock auto-reply after 1s
+            const replies = [
+                'น่ารักจัง 😊',
+                'เจอกันคืนนี้ไหมคะ?',
+                'ส่งรูปมาสิคะ 📷',
+                'อยู่ไหนคะ?',
+                '555 ตลกดี',
+                'เดี๋ยวเจอกันนะคะ ❤️',
+            ];
+            setTimeout(() => {
+                const reply = document.createElement('div');
+                reply.className = 'flex justify-start fade-in';
+                reply.innerHTML = '<div class="bg-gray-800 text-gray-200 px-4 py-2 rounded-2xl rounded-tl-none max-w-[80%] text-sm">' + replies[Math.floor(Math.random() * replies.length)] + '</div>';
+                container.appendChild(reply);
+                container.scrollTop = container.scrollHeight;
+            }, 1000);
         }
 
         // Initialize Home
